@@ -25,7 +25,9 @@ main{max-width:1240px;margin:0 auto;padding:18px 26px 40px}
 .who{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 2px 14px;flex-wrap:wrap}
 .who h2{margin:0;font-size:22px}.who small{color:var(--mut);font-size:13px}
 .out{background:none;border:1px solid var(--ink);border-radius:6px;padding:7px 14px;font:600 13px "Segoe UI",Arial;cursor:pointer}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:12px}
+.kpi.mesbox{cursor:default;border-top-color:var(--yel)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:12px}.filters label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.filters select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:14px "Segoe UI",Arial;background:#fff;min-width:170px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;border-top:5px solid var(--line)}
 .kpi.main{background:var(--ink);color:#fff;border:0;border-left:8px solid var(--yel);cursor:default}
 .kpi .l{font-size:13px;font-weight:600}.kpi .v{font-size:34px;font-weight:800;margin-top:4px;line-height:1.1}.kpi .s{font-size:12px;color:var(--mut);margin-top:3px}
@@ -56,7 +58,7 @@ td .sub{color:var(--mut);font-size:12px}
 .cnt{font-size:13px;color:var(--mut);margin-top:8px}
 .mes{width:100%}.mes td{padding:6px 4px}.bar{height:10px;background:var(--ambbg);border-radius:5px;overflow:hidden}.bar div{height:100%;background:var(--amber)}
 .foot{color:var(--mut);font-size:12px;margin-top:16px}
-@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.main{grid-column:1/-1}.grid2{grid-template-columns:1fr}header{padding:10px 14px}.brand span,.htitle{display:none}main{padding:14px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.mesbox{grid-column:1/-1}.kpi .v{font-size:28px}.grid2{grid-template-columns:1fr}header{padding:10px 14px}.brand span,.htitle{display:none}main{padding:14px}
 .resp thead{display:none}.resp tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.resp td{border:0;padding:2px 0;text-align:left!important}.resp td.nm{grid-column:1/-1}.resp td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut)}.resp td.nm::before{display:none}}
 </style>
 </head>
@@ -70,7 +72,7 @@ td .sub{color:var(--mut);font-size:12px}
     <div>
       <label for="q">Ingresa tu número de DNI de líder</label>
       <div class="sbox">
-        <input id="q" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="DNI">
+        <input id="q" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="DNI">
         <button aria-label="Ingresar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffda05" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
       </div>
     </div>
@@ -105,48 +107,46 @@ async function lookup(dni){
   const raw=b64(blob),key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))));
 }
-let L=null,st={rg:'',dl:'',q:'',sort:'rg',dir:1};
+let L=null,st={rg:'',dl:'',tp:'',q:'',sort:'rg',dir:1};
 const k=e=>KEY[e.rg]||'NO';
 const mesKey=pr=>{const m=String(pr).toLowerCase().match(/([a-zá]{3})[a-z]*[-\s/]*(\d{4})/);return m&&m[1] in MABR?[+m[2],MABR[m[1]]]:null};
+function base(){return L.e.filter(e=>(!st.tp||e.t===st.tp)&&(!st.dl||e.dl===st.dl))}
 function view(){
-  const E=L.e, cnt={VENC:0,PROX:0,NO:0}; E.forEach(e=>cnt[k(e)]++);
-  const tot=E.reduce((a,e)=>a+e.pe+e.tr,0), pend=E.reduce((a,e)=>a+e.pe,0);
-  const dls=[...new Set(E.map(e=>e.dl).filter(Boolean))].sort();
+  const E=base(), cnt={VENC:0,PROX:0,NO:0}; E.forEach(e=>cnt[k(e)]++);
+  const dls=[...new Set(L.e.map(e=>e.dl).filter(Boolean))].sort();
+  const tps=[...new Set(L.e.map(e=>e.t).filter(Boolean))].sort();
   const pm={};E.filter(e=>k(e)==='PROX').forEach(e=>{const m=mesKey(e.pr);const key=m?m[0]*12+m[1]:9e9;(pm[key]=pm[key]||{m,c:0}).c++});
   const pmk=Object.keys(pm).sort((a,b)=>a-b), pmax=Math.max(1,...pmk.map(x=>pm[x].c));
   $('out').innerHTML=`
-  <div class="who"><div><h2>${esc(cap(L.l))}</h2><small>${esc(cap(L.lc))} · ${E.length} persona${E.length===1?'':'s'} a cargo</small></div><button class="out" id="salir">Salir</button></div>
+  <div class="who"><div><h2>${esc(cap(L.l))}</h2><small>${esc(cap(L.lc))} · ${L.e.length} persona${L.e.length===1?'':'s'} a cargo</small></div><button class="out" id="salir">Salir</button></div>
+  <div class="filters">
+    <label>Tipo de planilla<select id="tp"><option value="">Todos (${L.e.length})</option>${tps.map(x=>`<option value="${esc(x)}"${st.tp===x?' selected':''}>${esc(cap(x))} (${L.e.filter(e=>e.t===x).length})</option>`).join('')}</select></label>
+    ${dls.length>1?`<label>Líder directo<select id="dl"><option value="">Todos</option>${dls.map(d=>`<option value="${esc(d)}"${st.dl===d?' selected':''}>${esc(cap(d))} (${L.e.filter(e=>e.dl===d).length})</option>`).join('')}</select></label>`:''}
+  </div>
   <div class="kpis">
-    <div class="kpi main"><div class="l">Saldo total del equipo</div><div class="v">${n0(tot)}</div><div class="s">días (${n0(pend)} pendientes + ${n0(tot-pend)} truncos)</div></div>
     ${['VENC','PROX','NO'].map(x=>`<button class="kpi k-${x}${st.rg===x?' on':''}" data-rg="${x}"><div class="l">${LBL[x]}</div><div class="v">${cnt[x]}</div><div class="s">${E.length?Math.round(cnt[x]/E.length*100):0}% del equipo · ver lista</div></button>`).join('')}
-    <div class="kpi" style="cursor:default"><div class="l">Gozados ${esc(GY)}</div><div class="v">${n0(E.reduce((a,e)=>a+e.gz,0))}</div><div class="s">días tomados por el equipo</div></div>
+    <div class="kpi mesbox"><div class="l">Próximas a vencer por mes</div>
+      ${pmk.length?`<table class="mes">${pmk.map(x=>{const p=pm[x];return `<tr><td style="width:44%">${p.m?cap(MES[p.m[1]])+' '+p.m[0]:'Sin fecha'}</td><td><div class="bar"><div style="width:${p.c/pmax*100}%"></div></div></td><td class="num" style="width:30px"><b>${p.c}</b></td></tr>`}).join('')}</table>`:'<div class="s" style="margin-top:8px">Nadie tiene días próximos a vencer.</div>'}
+    </div>
   </div>
   <div class="stack" title="Distribución del equipo">${['VENC','PROX','NO'].map(x=>cnt[x]?`<div style="width:${cnt[x]/E.length*100}%;background:${COL[x]}"></div>`:'').join('')}</div>
-  <div class="grid2">
-    <div class="panel"><h3>Personas a mi cargo</h3>
-      <div class="tools">
-        <button class="chip${st.rg===''?' on':''}" data-rg="">Todos (${E.length})</button>
-        ${['VENC','PROX','NO'].map(x=>`<button class="chip${st.rg===x?' on':''}" data-rg="${x}">${LBL[x]} (${cnt[x]})</button>`).join('')}
-        ${dls.length>1?`<select id="dl"><option value="">Todos los líderes directos</option>${dls.map(d=>`<option value="${esc(d)}"${st.dl===d?' selected':''}>${esc(cap(d))} (${E.filter(e=>e.dl===d).length})</option>`).join('')}</select>`:''}
-        <input id="qq" placeholder="Buscar por nombre, cargo o área" value="${esc(st.q)}">
-      </div>
-      <div class="tw scroll"><table class="resp"><thead><tr>
-        <th data-s="n">Colaborador</th><th data-s="rg">Estado</th><th data-s="pr">Programar antes de</th>
-        <th class="num" data-s="pe">Pendientes</th><th class="num" data-s="tr">Truncos</th><th class="num" data-s="tot">Saldo</th><th class="num" data-s="gz">Gozados</th>
-      </tr></thead><tbody id="tb"></tbody></table></div>
-      <div class="cnt" id="cnt"></div>
+  <div class="panel" style="margin-top:16px"><h3>Personas a mi cargo</h3>
+    <div class="tools">
+      <button class="chip${st.rg===''?' on':''}" data-rg="">Todos (${E.length})</button>
+      ${['VENC','PROX','NO'].map(x=>`<button class="chip${st.rg===x?' on':''}" data-rg="${x}">${LBL[x]} (${cnt[x]})</button>`).join('')}
+      <input id="qq" placeholder="Buscar por nombre, cargo o área" value="${esc(st.q)}">
     </div>
-    <div class="panel"><h3>Próximas a vencer por mes</h3>
-      ${pmk.length?`<table class="mes">${pmk.map(x=>{const p=pm[x];return `<tr><td style="width:42%">${p.m?cap(MES[p.m[1]])+' '+p.m[0]:'Sin fecha'}</td><td><div class="bar"><div style="width:${p.c/pmax*100}%"></div></div></td><td class="num" style="width:36px"><b>${p.c}</b></td></tr>`}).join('')}</table>
-      <p class="cnt">Cantidad de personas que deben programar sus días pendientes antes de ese mes.</p>`:'<p class="cnt">Nadie de tu equipo tiene días próximos a vencer.</p>'}
-      <h3 style="margin-top:18px">Mayor saldo acumulado</h3>
-      <table class="mes">${[...E].sort((a,b)=>(b.pe+b.tr)-(a.pe+a.tr)).slice(0,5).map(e=>`<tr><td>${esc(cap(e.n))}<div class="sub" style="color:var(--mut);font-size:12px">${esc(cap(e.c))}</div></td><td class="num"><b>${n0(e.pe+e.tr)}</b> días</td></tr>`).join('')}</table>
-    </div>
+    <div class="tw scroll"><table class="resp"><thead><tr>
+      <th data-s="n">Colaborador</th><th data-s="rg">Estado</th><th data-s="pr">Programar antes de</th>
+      <th class="num" data-s="pe">Pendientes</th><th class="num" data-s="tr">Truncos</th><th class="num" data-s="tot">Saldo</th><th class="num" data-s="gz">Gozados</th>
+    </tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="cnt" id="cnt"></div>
   </div>`;
   rows();
   $('salir').onclick=()=>{L=null;$('q').value='';$('out').innerHTML='<div class="empty">Sesión cerrada. Ingresa tu DNI para ver el dashboard de tu equipo.</div>'};
   document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{st.rg=st.rg===b.dataset.rg&&b.classList.contains('kpi')?'':b.dataset.rg;view()});
-  if($('dl'))$('dl').onchange=ev=>{st.dl=ev.target.value;rows()};
+  $('tp').onchange=ev=>{st.tp=ev.target.value;view()};
+  if($('dl'))$('dl').onchange=ev=>{st.dl=ev.target.value;view()};
   $('qq').oninput=ev=>{st.q=ev.target.value;rows()};
   document.querySelectorAll('th[data-s]').forEach(h=>h.onclick=()=>{st.dir=st.sort===h.dataset.s?-st.dir:1;st.sort=h.dataset.s;rows()});
 }
@@ -154,7 +154,7 @@ function rows(){
   const q=st.q.trim().toLowerCase();
   const SEV={VENC:0,PROX:1,NO:2};
   const val=(e,s)=>s==='rg'?SEV[k(e)]*1e6-(e.pe+e.tr):s==='tot'?e.pe+e.tr:s==='pr'?(m=>m?m[0]*12+m[1]:9e9)(mesKey(e.pr)):s==='n'?e.n:e[s];
-  const E=L.e.filter(e=>(!st.rg||k(e)===st.rg)&&(!st.dl||e.dl===st.dl)&&(!q||(e.n+' '+e.c+' '+e.a).toLowerCase().includes(q)))
+  const E=base().filter(e=>(!st.rg||k(e)===st.rg)&&(!q||(e.n+' '+e.c+' '+e.a).toLowerCase().includes(q)))
     .sort((a,b)=>{const x=val(a,st.sort),y=val(b,st.sort);return (typeof x==='string'?x.localeCompare(y):x-y)*st.dir});
   $('tb').innerHTML=E.map(e=>`<tr>
     <td class="nm" data-l="Colaborador"><b>${esc(cap(e.n))}</b><div class="sub">${esc(cap(e.c))} · ${esc(cap(e.a))}${L.e.some(x=>x.dl!==e.dl)?` · Líder: ${esc(cap(e.dl))}`:''}</div></td>
@@ -163,7 +163,7 @@ function rows(){
     <td class="num" data-l="Pendientes">${n0(e.pe)}</td><td class="num" data-l="Truncos">${n0(e.tr)}</td>
     <td class="num" data-l="Saldo"><b>${n0(e.pe+e.tr)}</b></td><td class="num" data-l="Gozados">${n0(e.gz)}</td></tr>`).join('')
     ||'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">No hay personas con ese filtro.</td></tr>';
-  $('cnt').textContent=`Mostrando ${E.length} de ${L.e.length} personas · Pulsa un encabezado para ordenar`;
+  $('cnt').textContent=`Mostrando ${E.length} de ${base().length} personas · Pulsa un encabezado para ordenar`;
 }
 $('f').addEventListener('submit',async ev=>{
   ev.preventDefault();
@@ -172,7 +172,7 @@ $('f').addEventListener('submit',async ev=>{
   $('msg').textContent='Verificando…';
   try{L=await lookup(dni)}catch(e){L=null}
   if(!L){$('msg').textContent='Este DNI no está registrado como líder. Si eres líder, comunícate con Gestión de Personas.';return}
-  $('msg').textContent='';st={rg:'',dl:'',q:'',sort:'rg',dir:1};view();
+  $('msg').textContent='';st={rg:'',dl:'',tp:'',q:'',sort:'rg',dir:1};view();
 });
 $('q').addEventListener('input',()=>{$('q').value=$('q').value.replace(/[^0-9A-Za-z]/g,'')});
 }
