@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portal del Líder · Tecnofil</title>
+<style>
+:root{--ink:#1d1d1b;--yel:#ffda05;--bg:#f5f4ef;--card:#fff;--line:#e4e1d6;--mut:#6b6a63;--soft:#fff4bf;--red:#c0392b;--redbg:#fbe3e0;--amber:#b9770e;--ambbg:#fdf0d9;--green:#1e8449;--grnbg:#e3f4ea}
+*{box-sizing:border-box;min-width:0}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--yel);display:flex;align-items:center;justify-content:space-between;padding:12px 28px;border-bottom:4px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:18px;font-size:22px}.brand img{height:46px;display:block}
+.brand span{border-left:2px solid var(--ink);padding-left:18px;font-weight:300}
+.htitle{font-size:20px;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:18px 26px 40px}
+.search{background:var(--soft);border:1px solid #f3dd6a;border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
+.search label{font-weight:700;font-size:15px;display:block;margin-bottom:8px}
+.sbox{display:flex;width:340px;max-width:100%}
+.sbox input{flex:1;padding:10px 12px;font-size:17px;letter-spacing:1px;border:1px solid #d9c55a;border-radius:6px 0 0 6px;outline:none}
+.sbox input:focus{border-color:var(--ink)}
+.sbox button{background:var(--ink);border:0;width:52px;border-radius:0 6px 6px 0;cursor:pointer}
+.hint{font-size:13px;color:var(--mut);max-width:520px}
+.msg{color:var(--red);font-size:14px;margin-top:6px;min-height:18px;width:100%}
+.empty{color:var(--mut);text-align:center;padding:60px 20px;font-size:15px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 2px 14px;flex-wrap:wrap}
+.who h2{margin:0;font-size:22px}.who small{color:var(--mut);font-size:13px}
+.out{background:none;border:1px solid var(--ink);border-radius:6px;padding:7px 14px;font:600 13px "Segoe UI",Arial;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;border-top:5px solid var(--line)}
+.kpi.main{background:var(--ink);color:#fff;border:0;border-left:8px solid var(--yel);cursor:default}
+.kpi .l{font-size:13px;font-weight:600}.kpi .v{font-size:34px;font-weight:800;margin-top:4px;line-height:1.1}.kpi .s{font-size:12px;color:var(--mut);margin-top:3px}
+.kpi.main .v{color:var(--yel)}.kpi.main .s{color:#c9c7bd}
+.kpi.k-VENC{border-top-color:var(--red)}.kpi.k-VENC .v{color:var(--red)}
+.kpi.k-PROX{border-top-color:var(--amber)}.kpi.k-PROX .v{color:var(--amber)}
+.kpi.k-NO{border-top-color:var(--green)}.kpi.k-NO .v{color:var(--green)}
+.kpi.on{outline:3px solid var(--ink);outline-offset:-1px}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:14px 0 4px;background:#ece9df}
+.stack div{height:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h3{margin:0 0 10px;font-size:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 12px;font:600 13px "Segoe UI",Arial;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--yel);border-color:var(--ink)}
+.tools select,.tools input{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:14px "Segoe UI",Arial;background:#fff}
+.tools input{flex:1;min-width:160px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--ink);color:var(--yel);font-weight:600;padding:8px 10px;text-align:left;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none}
+th.num,td.num{text-align:right}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td .sub{color:var(--mut);font-size:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-VENC{background:var(--redbg);color:var(--red)}.b-PROX{background:var(--ambbg);color:var(--amber)}.b-NO{background:var(--grnbg);color:var(--green)}
+.tw{max-height:620px;overflow:auto;border-radius:6px}
+.cnt{font-size:13px;color:var(--mut);margin-top:8px}
+.mes{width:100%}.mes td{padding:6px 4px}.bar{height:10px;background:var(--ambbg);border-radius:5px;overflow:hidden}.bar div{height:100%;background:var(--amber)}
+.foot{color:var(--mut);font-size:12px;margin-top:16px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.main{grid-column:1/-1}.grid2{grid-template-columns:1fr}header{padding:10px 14px}.brand span,.htitle{display:none}main{padding:14px}
+.resp thead{display:none}.resp tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.resp td{border:0;padding:2px 0;text-align:left!important}.resp td.nm{grid-column:1/-1}.resp td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut)}.resp td.nm::before{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="data:image/png;base64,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" alt="tecnofil"><span>Portal del Líder</span></div>
+  <div class="htitle">Vacaciones de mi equipo</div>
+</header>
+<main>
+  <form class="search" id="f">
+    <div>
+      <label for="q">Ingresa tu número de DNI de líder</label>
+      <div class="sbox">
+        <input id="q" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="DNI">
+        <button aria-label="Ingresar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffda05" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      </div>
+    </div>
+    <div class="hint">Acceso solo para líderes de área. Verás el saldo de vacaciones de las personas a tu cargo, ordenado por urgencia.</div>
+    <div class="msg" id="msg"></div>
+  </form>
+  <div id="out"><div class="empty">Ingresa tu DNI para ver el dashboard de tu equipo.</div></div>
+  <div class="foot" id="foot"></div>
+</main>
+<script src="lideres.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>String(s||'').toLowerCase().replace(/(^|[\s(])\S/g,m=>m.toUpperCase());
+const n0=v=>Math.round(Number(v)||0).toLocaleString('es-PE');
+const KEY={'VENCIDAS':'VENC','PROX A VENCER':'PROX','NO':'NO'};
+const LBL={VENC:'Vencidas',PROX:'Próximas a vencer',NO:'Sin alerta'};
+const COL={VENC:'#c0392b',PROX:'#b9770e',NO:'#1e8449'};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MABR={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,set:8,sep:8,oct:9,nov:10,dic:11};
+const fc=String(LMETA.corte||'').split('/');
+const GY=LMETA.gy||(fc[2]||'');
+$('foot').textContent=fc.length===3?`Saldo de vacaciones a ${MES[+fc[1]-1]} ${fc[2]} · Días redondeados · Información confidencial: no la compartas.`:'Días redondeados · Información confidencial: no la compartas.';
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function lookup(dni){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(dni),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(LMETA.salt),iterations:LMETA.iter},base,256);
+  const id=hex(await crypto.subtle.digest('SHA-256',bits)).slice(0,24);
+  const blob=LDATA[id]; if(!blob) return null;
+  const raw=b64(blob),key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))));
+}
+let L=null,st={rg:'',dl:'',q:'',sort:'rg',dir:1};
+const k=e=>KEY[e.rg]||'NO';
+const mesKey=pr=>{const m=String(pr).toLowerCase().match(/([a-zá]{3})[a-z]*[-\s/]*(\d{4})/);return m&&m[1] in MABR?[+m[2],MABR[m[1]]]:null};
+function view(){
+  const E=L.e, cnt={VENC:0,PROX:0,NO:0}; E.forEach(e=>cnt[k(e)]++);
+  const tot=E.reduce((a,e)=>a+e.pe+e.tr,0), pend=E.reduce((a,e)=>a+e.pe,0);
+  const dls=[...new Set(E.map(e=>e.dl).filter(Boolean))].sort();
+  const pm={};E.filter(e=>k(e)==='PROX').forEach(e=>{const m=mesKey(e.pr);const key=m?m[0]*12+m[1]:9e9;(pm[key]=pm[key]||{m,c:0}).c++});
+  const pmk=Object.keys(pm).sort((a,b)=>a-b), pmax=Math.max(1,...pmk.map(x=>pm[x].c));
+  $('out').innerHTML=`
+  <div class="who"><div><h2>${esc(cap(L.l))}</h2><small>${esc(cap(L.lc))} · ${E.length} persona${E.length===1?'':'s'} a cargo</small></div><button class="out" id="salir">Salir</button></div>
+  <div class="kpis">
+    <div class="kpi main"><div class="l">Saldo total del equipo</div><div class="v">${n0(tot)}</div><div class="s">días (${n0(pend)} pendientes + ${n0(tot-pend)} truncos)</div></div>
+    ${['VENC','PROX','NO'].map(x=>`<button class="kpi k-${x}${st.rg===x?' on':''}" data-rg="${x}"><div class="l">${LBL[x]}</div><div class="v">${cnt[x]}</div><div class="s">${E.length?Math.round(cnt[x]/E.length*100):0}% del equipo · ver lista</div></button>`).join('')}
+    <div class="kpi" style="cursor:default"><div class="l">Gozados ${esc(GY)}</div><div class="v">${n0(E.reduce((a,e)=>a+e.gz,0))}</div><div class="s">días tomados por el equipo</div></div>
+  </div>
+  <div class="stack" title="Distribución del equipo">${['VENC','PROX','NO'].map(x=>cnt[x]?`<div style="width:${cnt[x]/E.length*100}%;background:${COL[x]}"></div>`:'').join('')}</div>
+  <div class="grid2">
+    <div class="panel"><h3>Personas a mi cargo</h3>
+      <div class="tools">
+        <button class="chip${st.rg===''?' on':''}" data-rg="">Todos (${E.length})</button>
+        ${['VENC','PROX','NO'].map(x=>`<button class="chip${st.rg===x?' on':''}" data-rg="${x}">${LBL[x]} (${cnt[x]})</button>`).join('')}
+        ${dls.length>1?`<select id="dl"><option value="">Todos los líderes directos</option>${dls.map(d=>`<option value="${esc(d)}"${st.dl===d?' selected':''}>${esc(cap(d))} (${E.filter(e=>e.dl===d).length})</option>`).join('')}</select>`:''}
+        <input id="qq" placeholder="Buscar por nombre, cargo o área" value="${esc(st.q)}">
+      </div>
+      <div class="tw scroll"><table class="resp"><thead><tr>
+        <th data-s="n">Colaborador</th><th data-s="rg">Estado</th><th data-s="pr">Programar antes de</th>
+        <th class="num" data-s="pe">Pendientes</th><th class="num" data-s="tr">Truncos</th><th class="num" data-s="tot">Saldo</th><th class="num" data-s="gz">Gozados</th>
+      </tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="cnt" id="cnt"></div>
+    </div>
+    <div class="panel"><h3>Próximas a vencer por mes</h3>
+      ${pmk.length?`<table class="mes">${pmk.map(x=>{const p=pm[x];return `<tr><td style="width:42%">${p.m?cap(MES[p.m[1]])+' '+p.m[0]:'Sin fecha'}</td><td><div class="bar"><div style="width:${p.c/pmax*100}%"></div></div></td><td class="num" style="width:36px"><b>${p.c}</b></td></tr>`}).join('')}</table>
+      <p class="cnt">Cantidad de personas que deben programar sus días pendientes antes de ese mes.</p>`:'<p class="cnt">Nadie de tu equipo tiene días próximos a vencer.</p>'}
+      <h3 style="margin-top:18px">Mayor saldo acumulado</h3>
+      <table class="mes">${[...E].sort((a,b)=>(b.pe+b.tr)-(a.pe+a.tr)).slice(0,5).map(e=>`<tr><td>${esc(cap(e.n))}<div class="sub" style="color:var(--mut);font-size:12px">${esc(cap(e.c))}</div></td><td class="num"><b>${n0(e.pe+e.tr)}</b> días</td></tr>`).join('')}</table>
+    </div>
+  </div>`;
+  rows();
+  $('salir').onclick=()=>{L=null;$('q').value='';$('out').innerHTML='<div class="empty">Sesión cerrada. Ingresa tu DNI para ver el dashboard de tu equipo.</div>'};
+  document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{st.rg=st.rg===b.dataset.rg&&b.classList.contains('kpi')?'':b.dataset.rg;view()});
+  if($('dl'))$('dl').onchange=ev=>{st.dl=ev.target.value;rows()};
+  $('qq').oninput=ev=>{st.q=ev.target.value;rows()};
+  document.querySelectorAll('th[data-s]').forEach(h=>h.onclick=()=>{st.dir=st.sort===h.dataset.s?-st.dir:1;st.sort=h.dataset.s;rows()});
+}
+function rows(){
+  const q=st.q.trim().toLowerCase();
+  const SEV={VENC:0,PROX:1,NO:2};
+  const val=(e,s)=>s==='rg'?SEV[k(e)]*1e6-(e.pe+e.tr):s==='tot'?e.pe+e.tr:s==='pr'?(m=>m?m[0]*12+m[1]:9e9)(mesKey(e.pr)):s==='n'?e.n:e[s];
+  const E=L.e.filter(e=>(!st.rg||k(e)===st.rg)&&(!st.dl||e.dl===st.dl)&&(!q||(e.n+' '+e.c+' '+e.a).toLowerCase().includes(q)))
+    .sort((a,b)=>{const x=val(a,st.sort),y=val(b,st.sort);return (typeof x==='string'?x.localeCompare(y):x-y)*st.dir});
+  $('tb').innerHTML=E.map(e=>`<tr>
+    <td class="nm" data-l="Colaborador"><b>${esc(cap(e.n))}</b><div class="sub">${esc(cap(e.c))} · ${esc(cap(e.a))}${L.e.some(x=>x.dl!==e.dl)?` · Líder: ${esc(cap(e.dl))}`:''}</div></td>
+    <td data-l="Estado"><span class="badge b-${k(e)}">${LBL[k(e)]}</span></td>
+    <td data-l="Programar antes de">${esc(e.pr||'—')}</td>
+    <td class="num" data-l="Pendientes">${n0(e.pe)}</td><td class="num" data-l="Truncos">${n0(e.tr)}</td>
+    <td class="num" data-l="Saldo"><b>${n0(e.pe+e.tr)}</b></td><td class="num" data-l="Gozados">${n0(e.gz)}</td></tr>`).join('')
+    ||'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">No hay personas con ese filtro.</td></tr>';
+  $('cnt').textContent=`Mostrando ${E.length} de ${L.e.length} personas · Pulsa un encabezado para ordenar`;
+}
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const dni=$('q').value.replace(/\s/g,'').toUpperCase();
+  if(!/^[0-9A-Z]{8,12}$/.test(dni)){$('msg').textContent='Ingresa un DNI válido (8 dígitos).';return}
+  $('msg').textContent='Verificando…';
+  try{L=await lookup(dni)}catch(e){L=null}
+  if(!L){$('msg').textContent='Este DNI no está registrado como líder. Si eres líder, comunícate con Gestión de Personas.';return}
+  $('msg').textContent='';st={rg:'',dl:'',q:'',sort:'rg',dir:1};view();
+});
+$('q').addEventListener('input',()=>{$('q').value=$('q').value.replace(/[^0-9A-Za-z]/g,'')});
+}
+</script>
+</body>
+</html>
