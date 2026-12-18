@@ -12,7 +12,21 @@ header{background:var(--yel);display:flex;align-items:center;justify-content:spa
 .brand{display:flex;align-items:center;gap:18px;font-size:22px}.brand img{height:46px;display:block}
 .brand span{border-left:2px solid var(--ink);padding-left:18px;font-weight:300}
 .htitle{font-size:20px;font-weight:700}
-main{max-width:1240px;margin:0 auto;padding:18px 26px 40px}
+.wrap{display:flex;min-height:calc(100vh - 74px)}
+aside{width:230px;background:var(--ink);color:#fff;flex-shrink:0;padding:18px 0}
+aside .nt{font-size:12px;color:#bdbbb2;padding:0 20px 8px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:#fff;font:600 15px "Segoe UI",Arial,sans-serif;padding:14px 20px;cursor:pointer;text-align:left;border-left:5px solid transparent}
+.nav:hover{background:#2c2c29}.nav.on{background:#2c2c29;border-left-color:var(--yel);color:var(--yel)}
+aside .tip{margin:28px 20px 0;font-size:13px;line-height:1.45;color:#d8d6cc;border-top:1px solid #3a3a36;padding-top:16px}
+main{flex:1;max-width:1240px;padding:18px 26px 40px}
+.mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.yb{display:grid;grid-template-columns:70px minmax(0,1fr) 46px;align-items:center;gap:10px;margin:8px 0;cursor:pointer;font-size:14px;border-radius:6px;padding:2px 4px}
+.yb:hover{background:var(--soft)}.yb.on{background:var(--soft);font-weight:700}
+.sbar{display:flex;height:20px;border-radius:5px;overflow:hidden;background:#ece9df}.sbar div{height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.t-LLA{background:#fdf0d9;color:#9a6408}.t-AMO{background:#fbe5d6;color:#a0430a}.t-SUS{background:#fbe3e0;color:#c0392b}
+.kpi.m-LLA{border-top-color:#e0a526}.kpi.m-LLA .v{color:#9a6408}.kpi.m-AMO{border-top-color:#e67e22}.kpi.m-AMO .v{color:#a0430a}.kpi.m-SUS{border-top-color:#c0392b}.kpi.m-SUS .v{color:#c0392b}.kpi.m-ALL{border-top-color:var(--ink)}
+.grid2.g2m{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}table.cons{font-size:13px}table.cons th,table.cons td{padding:7px 8px}table.cons td.num,table.cons th.num{text-align:right}table.cons tr.tot td{background:var(--soft);font-weight:800}table.cons tbody tr{cursor:pointer}table.cons tbody tr:hover td{background:#faf8f0}
 .search{background:var(--soft);border:1px solid #f3dd6a;border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
 .search label{font-weight:700;font-size:15px;display:block;margin-bottom:8px}
 .sbox{display:flex;width:340px;max-width:100%}
@@ -58,15 +72,22 @@ td .sub{color:var(--mut);font-size:12px}
 .cnt{font-size:13px;color:var(--mut);margin-top:8px}
 .mes{width:100%}.mes td{padding:6px 4px}.bar{height:10px;background:var(--ambbg);border-radius:5px;overflow:hidden}.bar div{height:100%;background:var(--amber)}
 .foot{color:var(--mut);font-size:12px;margin-top:16px}
-@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.mesbox{grid-column:1/-1}.kpi .v{font-size:28px}.grid2{grid-template-columns:1fr}header{padding:10px 14px}.brand span,.htitle{display:none}main{padding:14px}
+@media(max-width:900px){.grid2.g2m{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.mesbox{grid-column:1/-1}.kpi .v{font-size:28px}.grid2{grid-template-columns:1fr}.mk{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{flex-direction:column}aside{width:auto;display:flex;padding:0}aside .nt,aside .tip{display:none}.nav{justify-content:center;border-left:0;border-bottom:4px solid transparent;padding:12px 8px;font-size:14px}.nav.on{border-bottom-color:var(--yel)}header{padding:10px 14px}.brand span,.htitle{display:none}main{padding:14px}
 .resp thead{display:none}.resp tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.resp td{border:0;padding:2px 0;text-align:left!important}.resp td.nm{grid-column:1/-1}.resp td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut)}.resp td.nm::before{display:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><img src="data:image/png;base64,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" alt="tecnofil"><span>Portal del Líder</span></div>
-  <div class="htitle">Vacaciones de mi equipo</div>
+  <div class="htitle" id="htitle">Vacaciones de mi equipo</div>
 </header>
+<div class="wrap">
+<aside>
+  <div class="nt">Dashboards</div>
+  <button class="nav on" data-v="vac"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Vacaciones</button>
+  <button class="nav" data-v="med"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v4M12 18h.01"/></svg>Medidas disciplinarias</button>
+  <div class="tip">ⓘ Información confidencial de tu equipo. No la compartas.</div>
+</aside>
 <main>
   <form class="search" id="f">
     <div>
@@ -76,12 +97,13 @@ td .sub{color:var(--mut);font-size:12px}
         <button aria-label="Ingresar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffda05" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
       </div>
     </div>
-    <div class="hint">Acceso solo para líderes de área. Verás el saldo de vacaciones de las personas a tu cargo, ordenado por urgencia.</div>
+    <div class="hint">Acceso solo para líderes de área. Verás las vacaciones y las medidas disciplinarias de las personas a tu cargo.</div>
     <div class="msg" id="msg"></div>
   </form>
-  <div id="out"><div class="empty">Ingresa tu DNI para ver el dashboard de tu equipo.</div></div>
+  <div id="out"><div class="empty">Ingresa tu DNI para ver los dashboards de tu equipo.</div></div>
   <div class="foot" id="foot"></div>
 </main>
+</div>
 <script src="lideres.js"></script>
 <script>
 {
@@ -96,7 +118,8 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 const MABR={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,set:8,sep:8,oct:9,nov:10,dic:11};
 const fc=String(LMETA.corte||'').split('/');
 const GY=LMETA.gy||(fc[2]||'');
-$('foot').textContent=fc.length===3?`Saldo de vacaciones a ${MES[+fc[1]-1]} ${fc[2]} · Días redondeados · Información confidencial: no la compartas.`:'Días redondeados · Información confidencial: no la compartas.';
+const FOOTV=fc.length===3?`Saldo de vacaciones a ${MES[+fc[1]-1]} ${fc[2]} · Días redondeados · Información confidencial: no la compartas.`:'Días redondeados · Información confidencial: no la compartas.';
+$('foot').textContent=FOOTV;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function lookup(dni){
@@ -143,7 +166,7 @@ function view(){
     <div class="cnt" id="cnt"></div>
   </div>`;
   rows();
-  $('salir').onclick=()=>{L=null;$('q').value='';$('out').innerHTML='<div class="empty">Sesión cerrada. Ingresa tu DNI para ver el dashboard de tu equipo.</div>'};
+  bindSalir();
   document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{st.rg=st.rg===b.dataset.rg&&b.classList.contains('kpi')?'':b.dataset.rg;view()});
   $('tp').onchange=ev=>{st.tp=ev.target.value;view()};
   if($('dl'))$('dl').onchange=ev=>{st.dl=ev.target.value;view()};
@@ -165,6 +188,88 @@ function rows(){
     ||'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">No hay personas con ese filtro.</td></tr>';
   $('cnt').textContent=`Mostrando ${E.length} de ${base().length} personas · Pulsa un encabezado para ordenar`;
 }
+
+let VIEW='vac', ms={y:'',t:'',a:'',pl:'',q:''};
+const TL={LLA:'Llamados de atención',AMO:'Amonestaciones escritas',SUS:'Suspensiones'};
+const TS={LLA:'Llamado de atención',AMO:'Amonestación escrita',SUS:'Suspensión'};
+const TC={LLA:'#e0a526',AMO:'#e67e22',SUS:'#c0392b'};
+function bindSalir(){$('salir').onclick=()=>{L=null;$('q').value='';$('out').innerHTML='<div class="empty">Sesión cerrada. Ingresa tu DNI para ver los dashboards de tu equipo.</div>'}}
+function show(){
+  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));
+  $('htitle').textContent=VIEW==='vac'?'Vacaciones de mi equipo':'Medidas disciplinarias de mi equipo';
+  if(!L) return; if(VIEW==='vac'){$('foot').textContent=FOOTV;view()}else mview();
+}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{VIEW=b.dataset.v;show()}));
+function mbase(){return (L.md||[]).filter(m=>(!ms.pl||m.pl===ms.pl)&&(!ms.a||m.a===ms.a))}
+function mview(){
+  const MD=L.md||[], B=mbase();
+  const years=[...new Set(MD.map(m=>m.y))].sort((a,b)=>b-a);
+  const areas=[...new Set(MD.map(m=>m.a).filter(Boolean))].sort();
+  const pls=[...new Set(MD.map(m=>m.pl).filter(x=>x&&x!=='#N/A'))].sort();
+  const M=B.filter(m=>!ms.y||m.y==ms.y);
+  const cnt={LLA:0,AMO:0,SUS:0}; M.forEach(m=>cnt[m.t]++);
+  const per=ms.y?`en ${ms.y}`:(years.length?`de ${years[years.length-1]} a ${years[0]}`:'');
+  const yc=years.map(y=>{const c={LLA:0,AMO:0,SUS:0,y};B.filter(m=>m.y==y).forEach(m=>c[m.t]++);c.n=c.LLA+c.AMO+c.SUS;return c});
+  const ymax=Math.max(1,...yc.map(c=>c.n));
+  const ar={};M.forEach(m=>{const k=m.a||'Sin área';(ar[k]=ar[k]||{LLA:0,AMO:0,SUS:0,n:0})[m.t]++;ar[k].n++});
+  const ark=Object.keys(ar).sort((a,b)=>ar[b].n-ar[a].n);
+  $('out').innerHTML=`
+  <div class="who"><div><h2>${esc(cap(L.l))}</h2><small>${esc(cap(L.lc))} · Medidas disciplinarias de tu equipo</small></div><button class="out" id="salir">Salir</button></div>
+  ${!MD.length?'<div class="empty">No hay medidas disciplinarias registradas para tu equipo.</div>':`
+  <div class="filters">
+    <label>Año<select id="my"><option value="">Todos</option>${years.map(y=>`<option${ms.y==y?' selected':''}>${y}</option>`).join('')}</select></label>
+    <label>Tipo de planilla<select id="mpl"><option value="">Todos</option>${pls.map(x=>`<option value="${esc(x)}"${ms.pl===x?' selected':''}>${esc(cap(x))}</option>`).join('')}</select></label>
+    <label>Área<select id="ma"><option value="">Todas</option>${areas.map(x=>`<option value="${esc(x)}"${ms.a===x?' selected':''}>${esc(cap(x))}</option>`).join('')}</select></label>
+  </div>
+  <div class="mk">
+    <button class="kpi m-ALL${ms.t===''?' on':''}" data-mt=""><div class="l">Total de medidas</div><div class="v">${M.length}</div><div class="s">${per}</div></button>
+    ${['LLA','AMO','SUS'].map(x=>`<button class="kpi m-${x}${ms.t===x?' on':''}" data-mt="${x}"><div class="l">${TL[x]}</div><div class="v">${cnt[x]}</div><div class="s">${M.length?Math.round(cnt[x]/M.length*100):0}% del total · ver detalle</div></button>`).join('')}
+  </div>
+  <div class="grid2 g2m">
+    <div class="panel"><h3>Medidas por año</h3>
+      ${yc.map(c=>`<div class="yb${ms.y==c.y?' on':''}" data-y="${c.y}"><span>${c.y}</span><div class="sbar" style="width:${Math.max(4,c.n/ymax*100)}%">${['LLA','AMO','SUS'].map(x=>c[x]?`<div title="${TL[x]}: ${c[x]}" style="width:${c[x]/c.n*100}%;background:${TC[x]}"></div>`:'').join('')}</div><b class="num" style="text-align:right">${c.n}</b></div>`).join('')}
+      <div class="leg">${['LLA','AMO','SUS'].map(x=>`<span><i style="background:${TC[x]}"></i>${TL[x]}</span>`).join('')}</div>
+      <p class="cnt">Pulsa un año para ver solo ese año.</p>
+    </div>
+    <div class="panel"><h3>Consolidado por área ${ms.y?`· ${ms.y}`:''}</h3>
+      <div class="scroll"><table class="cons"><thead><tr><th>Área</th><th class="num" title="Llamados de atención">Llamados</th><th class="num" title="Amonestaciones escritas">Amonest.</th><th class="num" title="Suspensiones">Suspens.</th><th class="num">Total</th></tr></thead>
+      <tbody>${ark.map(k=>`<tr data-a="${esc(k)}"><td>${esc(cap(k))}</td><td class="num">${ar[k].LLA}</td><td class="num">${ar[k].AMO}</td><td class="num">${ar[k].SUS}</td><td class="num"><b>${ar[k].n}</b></td></tr>`).join('')}
+      <tr class="tot"><td>Total</td><td class="num">${cnt.LLA}</td><td class="num">${cnt.AMO}</td><td class="num">${cnt.SUS}</td><td class="num">${M.length}</td></tr></tbody></table></div>
+      <p class="cnt">Pulsa un área para filtrar.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>Detalle de medidas</h3>
+    <div class="tools">
+      <button class="chip${ms.t===''?' on':''}" data-mt="">Todas (${M.length})</button>
+      ${['LLA','AMO','SUS'].map(x=>`<button class="chip${ms.t===x?' on':''}" data-mt="${x}">${TL[x]} (${cnt[x]})</button>`).join('')}
+      <input id="mq" placeholder="Buscar por colaborador, motivo o área" value="${esc(ms.q)}">
+    </div>
+    <div class="tw scroll"><table class="resp"><thead><tr><th>Fecha</th><th>Colaborador</th><th>Tipo</th><th>Motivo</th><th>Estado</th></tr></thead><tbody id="mtb"></tbody></table></div>
+    <div class="cnt" id="mcnt"></div>
+  </div>`}`;
+  bindSalir();
+  const fm=MD.map(m=>m.f.split('/').reverse().join('')).sort().pop();
+  $('foot').textContent=fm?`Medidas registradas hasta el ${fm.slice(6,8)}/${fm.slice(4,6)}/${fm.slice(0,4)} · Información confidencial: no la compartas.`:'';
+  if(!MD.length) return;
+  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ms.t=b.dataset.mt;mview()});
+  document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ms.y=ms.y==b.dataset.y?'':b.dataset.y;mview()});
+  document.querySelectorAll('tr[data-a]').forEach(b=>b.onclick=()=>{ms.a=ms.a===b.dataset.a?'':b.dataset.a;mview()});
+  $('my').onchange=e=>{ms.y=e.target.value;mview()};$('mpl').onchange=e=>{ms.pl=e.target.value;mview()};$('ma').onchange=e=>{ms.a=e.target.value;mview()};
+  $('mq').oninput=e=>{ms.q=e.target.value;mrows()};
+  mrows();
+}
+function mrows(){
+  const q=ms.q.trim().toLowerCase();
+  const M=mbase().filter(m=>(!ms.y||m.y==ms.y)&&(!ms.t||m.t===ms.t)&&(!q||(m.n+' '+m.m+' '+m.d+' '+m.a+' '+m.c).toLowerCase().includes(q)));
+  const show=M.slice(0,400);
+  $('mtb').innerHTML=show.map(m=>`<tr>
+    <td data-l="Fecha" style="white-space:nowrap">${esc(m.f)}</td>
+    <td class="nm" data-l="Colaborador"><b>${esc(cap(m.n))}</b><div class="sub">${esc(cap(m.a))}${m.pl&&m.pl!=='#N/A'?' · '+esc(cap(m.pl)):''}</div></td>
+    <td data-l="Tipo"><span class="badge t-${m.t}">${TS[m.t]}</span></td>
+    <td data-l="Motivo">${esc(cap(m.m))}${m.d?`<div class="sub">${esc(m.d)}</div>`:''}<div class="sub">${esc(cap(m.c))}</div></td>
+    <td data-l="Estado">${esc(cap(m.e))}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:24px">No hay medidas con ese filtro.</td></tr>';
+  $('mcnt').textContent=`Mostrando ${show.length} de ${M.length} medidas${M.length>400?' (usa los filtros para ver el resto)':''} · más recientes primero`;
+}
 $('f').addEventListener('submit',async ev=>{
   ev.preventDefault();
   const dni=$('q').value.replace(/\s/g,'').toUpperCase();
@@ -172,7 +277,7 @@ $('f').addEventListener('submit',async ev=>{
   $('msg').textContent='Verificando…';
   try{L=await lookup(dni)}catch(e){L=null}
   if(!L){$('msg').textContent='Este DNI no está registrado como líder. Si eres líder, comunícate con Gestión de Personas.';return}
-  $('msg').textContent='';st={rg:'',dl:'',tp:'',q:'',sort:'rg',dir:1};view();
+  $('msg').textContent='';st={rg:'',dl:'',tp:'',q:'',sort:'rg',dir:1};ms={y:'',t:'',a:'',pl:'',q:''};show();
 });
 $('q').addEventListener('input',()=>{$('q').value=$('q').value.replace(/[^0-9A-Za-z]/g,'')});
 }
