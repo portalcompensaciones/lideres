@@ -18,6 +18,25 @@ SEV = {'VENCIDAS': 0, 'PROX A VENCER': 1, 'NO': 2}
 norm = lambda s: unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().upper().strip()
 clean = lambda s: re.sub(r'\s+', ' ', norm(s))
 
+
+ERRORES_FORMULA = []
+def num(v, col='', cod=''):
+    """Valor numérico de una celda (también si viene de una fórmula). Si la fórmula dio error (#N/A, #¡DIV/0!...)
+    o texto, se anota para detener la actualización con un mensaje claro (no se publica un 0 falso)."""
+    if v is None or v == '': return 0
+    if isinstance(v, bool): return int(v)
+    if isinstance(v, (int, float)): return v
+    try: return float(str(v).replace(',', '.').strip())
+    except ValueError:
+        ERRORES_FORMULA.append(f'Código {cod} · columna {col} · valor {v}'); return 0
+
+def fallar_si_errores():
+    """Si alguna celda de números tiene error de fórmula o texto, se detiene SIN publicar (la página queda con los datos anteriores)."""
+    if ERRORES_FORMULA:
+        sys.exit(f'ERROR: {len(ERRORES_FORMULA)} celda(s) del Excel tienen error de fórmula o texto donde debería haber un número. '
+                 'Corrígelas y vuelve a ejecutar. No se publicó nada; la página sigue con los datos anteriores.\n  '
+                 + '\n  '.join(ERRORES_FORMULA[:40]) + ('\n  ...' if len(ERRORES_FORMULA) > 40 else ''))
+
 def split_lider(v):
     """'A CC/ B CC/ C' -> ('A', ['B', 'C']): A es el líder directo; B y C también ven a esa persona."""
     if not v or v == 0: return None, []
@@ -101,7 +120,7 @@ def main(src, out, medidas_path=None):
     people = []
     for r in d.iter_rows(min_row=hrow + 1, values_only=True):
         if not r[C['CODIGO']]: continue
-        g = lambda k: r[C[k]] or 0
+        g = lambda k: num(r[C[k]], k, r[C['CODIGO']])
         dl, cc = split_lider(r[C['LIDER']])
         pe = round(g('DIAS CRITICOS') + g('DIAS PNDTS')); tr = round(g('DIAS TRUNCOS'))
         people.append(dict(n=str(r[C['APELLIDOS Y NOMBRES']]).strip(), c=str(r[C['CARGO']] or '').strip(),
@@ -159,6 +178,7 @@ def main(src, out, medidas_path=None):
                 p['dl'], p['cc'] = (ks[0], ks[1:]) if ks else (None, [])
             for k in {k for ks in jer.values() for k in ks}:
                 if por_nombre[k]['dni']: mapa[k] = por_nombre[k]['dni']
+    fallar_si_errores()
     if not modo_jerarquia:
         sys.exit('ERROR: no encontré la hoja "Líderes" con las columnas CODIGO, GERENTE y LIDER en el Excel. '
                  'Revisa que la hoja exista en el Excel compartido y que esas columnas estén en la fila 1.')
