@@ -174,7 +174,7 @@ function view(){
       <div class="ac"><input id="qq" placeholder="Buscar por nombre, cargo o área" value="${esc(st.q)}"></div>
     </div>
     <div class="tw scroll"><table class="resp"><thead><tr>
-      <th data-s="n">Colaborador</th><th data-s="rg">Estado</th><th data-s="pr">Programar antes de</th>
+      <th data-s="n">Trabajador</th><th data-s="rg">Estado</th><th data-s="pr">Programar antes de</th>
       <th class="num" data-s="pe">Pendientes</th><th class="num" data-s="tr">Truncos</th><th class="num" data-s="tot">Saldo</th><th class="num" data-s="gz">Gozados</th>
     </tr></thead><tbody id="tb"></tbody></table></div>
     <div class="cnt" id="cnt"></div>
@@ -185,7 +185,7 @@ function view(){
   $('tp').onchange=ev=>{st.tp=ev.target.value;view()};
   if($('dl'))$('dl').onchange=ev=>{st.dl=ev.target.value;view()};
   $('qq').oninput=ev=>{st.q=ev.target.value;rows()};
-  autoc($('qq'),()=>{const B=base();return [...B.map(e=>({v:cap(e.n),s:cap(e.c)+' · '+cap(e.a),tag:'Colaborador'})),
+  autoc($('qq'),()=>{const B=base();return [...B.map(e=>({v:cap(e.n),s:cap(e.c)+' · '+cap(e.a),tag:'Trabajador'})),
     ...B.map(e=>({v:cap(e.c),tag:'Cargo'})),...B.map(e=>({v:cap(e.a),tag:'Área'}))].filter(x=>x.v)},v=>{st.q=v;rows()});
   document.querySelectorAll('th[data-s]').forEach(h=>h.onclick=()=>{st.dir=st.sort===h.dataset.s?-st.dir:1;st.sort=h.dataset.s;rows()});
 }
@@ -196,7 +196,7 @@ function rows(){
   const E=base().filter(e=>(!st.rg||k(e)===st.rg)&&(!q||(e.n+' '+e.c+' '+e.a).toLowerCase().includes(q)))
     .sort((a,b)=>{const x=val(a,st.sort),y=val(b,st.sort);return (typeof x==='string'?x.localeCompare(y):x-y)*st.dir});
   $('tb').innerHTML=E.map(e=>`<tr>
-    <td class="nm" data-l="Colaborador"><b>${esc(cap(e.n))}</b><div class="sub">${esc(cap(e.c))} · ${esc(cap(e.a))}${L.e.some(x=>x.dl!==e.dl)?` · Líder: ${esc(cap(e.dl))}`:''}</div></td>
+    <td class="nm" data-l="Trabajador"><b>${esc(cap(e.n))}</b><div class="sub">${esc(cap(e.c))} · ${esc(cap(e.a))}${L.e.some(x=>x.dl!==e.dl)?` · Líder: ${esc(cap(e.dl))}`:''}</div></td>
     <td data-l="Estado"><span class="badge b-${k(e)}">${LBL[k(e)]}</span></td>
     <td data-l="Programar antes de">${esc(e.pr||'—')}</td>
     <td class="num" data-l="Pendientes">${n0(e.pe)}</td><td class="num" data-l="Truncos">${n0(e.tr)}</td>
@@ -291,9 +291,9 @@ function mview(){
       <button class="chip${ms.t===''?' on':''}" data-mt="">Todas (${ME.length})</button>
       ${['LLA','AMO','SUS'].map(x=>`<button class="chip${ms.t===x?' on':''}" data-mt="${x}">${TL[x]} (${ce[x]})</button>`).join('')}
       <select id="mes" title="Estado de la medida"><option value="">Estado: todos</option>${ests.map(x=>`<option value="${esc(nrm(x))}"${ms.es===nrm(x)?' selected':''}>${esc(cap(x))} (${M.filter(m=>nrm(m.e)===nrm(x)).length})</option>`).join('')}</select>
-      <div class="ac"><input id="mq" placeholder="Buscar por colaborador, motivo o área" value="${esc(ms.q)}"></div>
+      <div class="ac"><input id="mq" placeholder="Buscar por trabajador, motivo o área" value="${esc(ms.q)}"></div>
     </div>
-    <div class="tw scroll"><table class="resp"><thead><tr><th>Fecha</th><th>Colaborador</th><th>Tipo</th><th>Motivo</th><th>Estado</th></tr></thead><tbody id="mtb"></tbody></table></div>
+    <div class="tw scroll"><table class="resp"><thead><tr><th>Fecha</th><th>Trabajador</th><th>Tipo</th><th>Motivo</th><th>Estado</th></tr></thead><tbody id="mtb"></tbody></table></div>
     <div class="cnt" id="mcnt"></div>
   </div>`}`;
   bindSalir();
@@ -306,7 +306,7 @@ function mview(){
   $('my').onchange=e=>{ms.y=e.target.value;mview()};$('mpl').onchange=e=>{ms.pl=e.target.value;mview()};$('ma').onchange=e=>{ms.a=e.target.value;mview()};$('mes').onchange=e=>{ms.es=e.target.value;mview()};
   $('mq').oninput=e=>{ms.q=e.target.value;mrows()};
   autoc($('mq'),()=>{const B=mbase(),c={};B.forEach(m=>{const k=cap(m.n);c[k]=(c[k]||0)+1});
-    return [...B.map(m=>{const k=cap(m.n);return {v:k,s:cap(m.a)+' · '+c[k]+(c[k]>1?' medidas':' medida'),tag:'Colaborador'}}),
+    return [...B.map(m=>{const k=cap(m.n);return {v:k,s:cap(m.a)+' · '+c[k]+(c[k]>1?' medidas':' medida'),tag:'Trabajador'}}),
       ...B.map(m=>({v:cap(m.m),tag:'Motivo'})),...B.map(m=>({v:cap(m.a),tag:'Área'}))].filter(x=>x.v)},v=>{ms.q=v;mrows()});
   mrows();
 }
@@ -316,7 +316,7 @@ function mrows(){
   const show=M.slice(0,400);
   $('mtb').innerHTML=show.map(m=>`<tr>
     <td data-l="Fecha" style="white-space:nowrap">${esc(m.f)}</td>
-    <td class="nm" data-l="Colaborador"><b>${esc(cap(m.n))}</b><div class="sub">${esc(cap(m.a))}${m.pl&&m.pl!=='#N/A'?' · '+esc(cap(m.pl)):''}</div></td>
+    <td class="nm" data-l="Trabajador"><b>${esc(cap(m.n))}</b><div class="sub">${esc(cap(m.a))}${m.pl&&m.pl!=='#N/A'?' · '+esc(cap(m.pl)):''}</div></td>
     <td data-l="Tipo"><span class="badge t-${m.t}">${TS[m.t]}</span></td>
     <td data-l="Motivo">${esc(cap(m.m))}${m.d?`<div class="sub">${esc(m.d)}</div>`:''}<div class="sub">${esc(cap(m.c))}</div></td>
     <td data-l="Estado">${esc(cap(m.e))}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:24px">No hay medidas con ese filtro.</td></tr>';
