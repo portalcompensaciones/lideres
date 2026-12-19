@@ -1,0 +1,63 @@
+name: Actualizar portal del lider
+
+on:
+  schedule:
+    - cron: "23 11 * * *"   # todos los días 6:23 a.m. hora de Lima (11:23 UTC)
+  workflow_dispatch:         # botón "Run workflow" para actualizar al momento
+  push:
+    branches: [main]         # publica también cuando subes index.html a mano
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main          # siempre la última versión del repositorio
+
+      - name: Preparar Python
+        if: github.event_name != 'push'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Descargar Excel de SharePoint y generar lideres.js
+        if: github.event_name != 'push'
+        env:
+          SP_LINK: ${{ secrets.SP_LINK }}
+        run: |
+          pip install --quiet openpyxl cryptography requests
+          python scripts/descargar_sharepoint.py "$RUNNER_TEMP/vacaciones.xlsx"
+          python scripts/build_lideres.py "$RUNNER_TEMP/vacaciones.xlsx" lideres.js
+
+      - name: Guardar lideres.js en el repositorio (solo si cambió)
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "actualizador-vacaciones"
+          git config user.email "actions@users.noreply.github.com"
+          git add lideres.js lideres.version
+          if git diff --cached --quiet; then echo "Sin cambios"; else git commit -m "Datos actualizados desde SharePoint $(date -u +%F)" && git pull --rebase -X theirs origin main && git push origin HEAD:main; fi
+
+      - name: Preparar sitio
+        run: mkdir _site && cp index.html lideres.js _site/
+      - name: Evitar que el navegador muestre datos viejos
+        run: sed -i "s#src=\"lideres.js\"#src=\"lideres.js?v=${{ github.run_id }}\"#" _site/index.html && grep -o 'src="lideres.js[^"]*"' _site/index.html
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
