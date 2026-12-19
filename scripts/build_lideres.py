@@ -198,6 +198,15 @@ def main(src, out, medidas_path=None):
                     if p['dni'] in claves_por_dni: pila.append(p['dni'])
         return list(res.values())
     medidas = leer_medidas(medidas_path, wb)
+    try:
+        pr = wb.properties
+        mod = pr.modified - dt.timedelta(hours=5) if pr.modified else None
+        print(f"Excel guardado por última vez: {mod.strftime('%d/%m/%Y %H:%M') + ' (hora de Lima)' if mod else 'sin dato'}"
+              f" por {pr.lastModifiedBy or 'sin dato'}")
+    except Exception: pass
+    if medidas:
+        ce = collections.Counter(m['e'].upper() for m in medidas)
+        print(f"Medidas leídas: {len(medidas)} · " + ' · '.join(f'{k.lower()}: {v}' for k, v in sorted(ce.items())))
     if not medidas:
         sys.exit('ERROR: no encontré medidas en la hoja "Medidas Disciplinarias" del Excel. '
                  'Revisa que la hoja exista y que sus encabezados (ID_Medida, Cod Trabajador, Tipo_Medida, Fecha_Medida, Mes, Año, Estado...) estén en la fila 1.')
