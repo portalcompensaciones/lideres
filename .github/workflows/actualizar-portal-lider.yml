@@ -2,7 +2,7 @@ name: Actualizar portal del lider
 
 on:
   schedule:
-    - cron: "23 11 * * *"   # todos los días 6:23 a.m. hora de Lima (11:23 UTC)
+    - cron: "0 11 * * *"    # todos los días 6:00 a.m. hora de Lima (11:00 UTC)
   workflow_dispatch:         # botón "Run workflow" para actualizar al momento
   push:
     branches: [main]         # publica también cuando subes index.html a mano
