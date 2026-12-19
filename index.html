@@ -60,7 +60,7 @@ main{flex:1;max-width:1240px;padding:18px 26px 40px}
 .chip.on{background:var(--ink);color:var(--yel);border-color:var(--ink)}
 .tools select,.tools input{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:14px "Segoe UI",Arial;background:#fff}
 .tools input{flex:1;min-width:160px}
-.ac{position:relative;flex:1;min-width:280px;display:flex}.ac input{width:100%}
+.ac{position:relative;flex:1;min-width:200px;display:flex}.ac input{width:100%}
 .acl{position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:320px;overflow:auto;display:none}
 .acl.open{display:block}.aci{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;font-size:14px;border-top:1px solid #f1efe6}
 .aci:hover,.aci.sel{background:#fff6cc}.aci mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
@@ -237,7 +237,7 @@ function show(){
   if(!L) return; if(VIEW==='vac'){$('foot').textContent=FOOTV;view()}else mview();
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{VIEW=b.dataset.v;show()}));
-function mbase(){return (L.md||[]).filter(m=>(!ms.pl||m.pl===ms.pl)&&(!ms.a||m.a===ms.a))}
+function mbase(){return (L.md||[]).filter(m=>(!ms.pl||m.pl===ms.pl)&&(!ms.a||m.a===ms.a)&&(!ms.es||nrm(m.e)===ms.es))}
 function mview(){
   const MD=L.md||[], B=mbase();
   const years=[...new Set(MD.map(m=>m.y))].sort((a,b)=>b-a);
@@ -246,7 +246,6 @@ function mview(){
   const pls=[...new Set(MD.map(m=>m.pl).filter(x=>x&&x!=='#N/A'))].sort();
   const M=B.filter(m=>!ms.y||m.y==ms.y);
   const cnt={LLA:0,AMO:0,SUS:0}; M.forEach(m=>cnt[m.t]++);
-  const ME=M.filter(m=>!ms.es||nrm(m.e)===ms.es), ce={LLA:0,AMO:0,SUS:0}; ME.forEach(m=>ce[m.t]++);
   const per=ms.y?`en ${ms.y}`:(years.length?`de ${years[years.length-1]} a ${years[0]}`:'');
   const yc=years.map(y=>{const c={LLA:0,AMO:0,SUS:0,y};B.filter(m=>m.y==y).forEach(m=>c[m.t]++);c.n=c.LLA+c.AMO+c.SUS;return c});
   const ymax=Math.max(1,...yc.map(c=>c.n));
@@ -258,6 +257,7 @@ function mview(){
   <div class="filters">
     <label>Año<select id="my"><option value="">Todos</option>${years.map(y=>`<option${ms.y==y?' selected':''}>${y}</option>`).join('')}</select></label>
     <label>Tipo de planilla<select id="mpl"><option value="">Todos</option>${pls.map(x=>`<option value="${esc(x)}"${ms.pl===x?' selected':''}>${esc(cap(x))}</option>`).join('')}</select></label>
+    <label>Estado<select id="mes"><option value="">Todos</option>${ests.map(x=>`<option value="${esc(nrm(x))}"${ms.es===nrm(x)?' selected':''}>${esc(cap(x))} (${MD.filter(m=>nrm(m.e)===nrm(x)).length})</option>`).join('')}</select></label>
     <label>Área<select id="ma"><option value="">Todas</option>${areas.map(x=>`<option value="${esc(x)}"${ms.a===x?' selected':''}>${esc(cap(x))}</option>`).join('')}</select></label>
   </div>
   <div class="mk">
@@ -279,9 +279,8 @@ function mview(){
   </div>
   <div class="panel" style="margin-top:16px"><h3>Detalle de medidas</h3>
     <div class="tools">
-      <button class="chip${ms.t===''?' on':''}" data-mt="">Todas (${ME.length})</button>
-      ${['LLA','AMO','SUS'].map(x=>`<button class="chip${ms.t===x?' on':''}" data-mt="${x}">${TL[x]} (${ce[x]})</button>`).join('')}
-      <select id="mes" title="Estado de la medida"><option value="">Estado: todos</option>${ests.map(x=>`<option value="${esc(nrm(x))}"${ms.es===nrm(x)?' selected':''}>${esc(cap(x))} (${M.filter(m=>nrm(m.e)===nrm(x)).length})</option>`).join('')}</select>
+      <button class="chip${ms.t===''?' on':''}" data-mt="">Todas (${M.length})</button>
+      ${['LLA','AMO','SUS'].map(x=>`<button class="chip${ms.t===x?' on':''}" data-mt="${x}">${TL[x]} (${cnt[x]})</button>`).join('')}
       <div class="ac"><input id="mq" placeholder="Buscar por colaborador, motivo o área" value="${esc(ms.q)}"></div>
     </div>
     <div class="tw scroll"><table class="resp"><thead><tr><th>Fecha</th><th>Colaborador</th><th>Tipo</th><th>Motivo</th><th>Estado</th></tr></thead><tbody id="mtb"></tbody></table></div>
@@ -303,7 +302,7 @@ function mview(){
 }
 function mrows(){
   const q=ms.q.trim().toLowerCase();
-  const M=mbase().filter(m=>(!ms.y||m.y==ms.y)&&(!ms.t||m.t===ms.t)&&(!ms.es||nrm(m.e)===ms.es)&&(!q||(m.n+' '+m.m+' '+m.d+' '+m.a+' '+m.c).toLowerCase().includes(q)));
+  const M=mbase().filter(m=>(!ms.y||m.y==ms.y)&&(!ms.t||m.t===ms.t)&&(!q||(m.n+' '+m.m+' '+m.d+' '+m.a+' '+m.c).toLowerCase().includes(q)));
   const show=M.slice(0,400);
   $('mtb').innerHTML=show.map(m=>`<tr>
     <td data-l="Fecha" style="white-space:nowrap">${esc(m.f)}</td>
