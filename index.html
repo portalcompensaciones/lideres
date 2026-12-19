@@ -60,6 +60,11 @@ main{flex:1;max-width:1240px;padding:18px 26px 40px}
 .chip.on{background:var(--ink);color:var(--yel);border-color:var(--ink)}
 .tools select,.tools input{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:14px "Segoe UI",Arial;background:#fff}
 .tools input{flex:1;min-width:160px}
+.ac{position:relative;flex:1;min-width:200px;display:flex}.ac input{width:100%}
+.acl{position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:320px;overflow:auto;display:none}
+.acl.open{display:block}.aci{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;font-size:14px;border-top:1px solid #f1efe6}
+.aci:hover,.aci.sel{background:#fff6cc}.aci mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
+.aci small{color:var(--mut);font-size:12px;display:block}.aci em{font-style:normal;font-size:11px;color:#7a6a10;background:#fff3b0;border-radius:10px;padding:2px 8px;white-space:nowrap}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{background:var(--ink);color:var(--yel);font-weight:600;padding:8px 10px;text-align:left;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none}
@@ -157,7 +162,7 @@ function view(){
     <div class="tools">
       <button class="chip${st.rg===''?' on':''}" data-rg="">Todos (${E.length})</button>
       ${['VENC','PROX','NO'].map(x=>`<button class="chip${st.rg===x?' on':''}" data-rg="${x}">${LBL[x]} (${cnt[x]})</button>`).join('')}
-      <input id="qq" placeholder="Buscar por nombre, cargo o área" value="${esc(st.q)}">
+      <div class="ac"><input id="qq" placeholder="Buscar por nombre, cargo o área" value="${esc(st.q)}"></div>
     </div>
     <div class="tw scroll"><table class="resp"><thead><tr>
       <th data-s="n">Colaborador</th><th data-s="rg">Estado</th><th data-s="pr">Programar antes de</th>
@@ -171,6 +176,8 @@ function view(){
   $('tp').onchange=ev=>{st.tp=ev.target.value;view()};
   if($('dl'))$('dl').onchange=ev=>{st.dl=ev.target.value;view()};
   $('qq').oninput=ev=>{st.q=ev.target.value;rows()};
+  autoc($('qq'),()=>{const B=base();return [...B.map(e=>({v:cap(e.n),s:cap(e.c)+' · '+cap(e.a),tag:'Colaborador'})),
+    ...B.map(e=>({v:cap(e.c),tag:'Cargo'})),...B.map(e=>({v:cap(e.a),tag:'Área'}))].filter(x=>x.v)},v=>{st.q=v;rows()});
   document.querySelectorAll('th[data-s]').forEach(h=>h.onclick=()=>{st.dir=st.sort===h.dataset.s?-st.dir:1;st.sort=h.dataset.s;rows()});
 }
 function rows(){
@@ -189,7 +196,37 @@ function rows(){
   $('cnt').textContent=`Mostrando ${E.length} de ${base().length} personas · Pulsa un encabezado para ordenar`;
 }
 
-let VIEW='vac', ms={y:'',t:'',a:'',pl:'',q:''};
+const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* Lista desplegable de sugerencias para la barra de búsqueda */
+function autoc(inp,getItems,onPick){
+  const box=document.createElement('div');box.className='acl';inp.parentNode.appendChild(box);inp.setAttribute('autocomplete','off');
+  let cur=[],sel=-1;
+  const hl=(t,q)=>{const i=nrm(t).indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+  const paint=()=>{box.querySelectorAll('.aci').forEach((d,i)=>d.classList.toggle('sel',i===sel))};
+  const close=()=>{box.classList.remove('open');sel=-1};
+  const pick=it=>{inp.value=it.v;close();onPick(it.v)};
+  const open=()=>{
+    const q=nrm(inp.value.trim()); if(!q){close();return}
+    const seen=new Set(), a0=[], a=[], b=[];
+    getItems().forEach(it=>{const key=it.tag+'|'+it.v; if(seen.has(key))return; const t=nrm(it.v); const w=(' '+t).indexOf(' '+q);
+      if(w>=0){seen.add(key);(w===0?a0:a).push(it)} else if(t.includes(q)){seen.add(key);b.push(it)}});
+    const byName=(x,y)=>x.v.localeCompare(y.v);
+    cur=a0.sort(byName).concat(a.sort(byName),b.sort(byName)).slice(0,10); sel=-1;
+    box.innerHTML=cur.length?cur.map((it,i)=>`<div class="aci" data-i="${i}"><div>${hl(it.v,q)}${it.s?`<small>${esc(it.s)}</small>`:''}</div><em>${esc(it.tag)}</em></div>`).join('')
+      :'<div class="aci" style="cursor:default;color:var(--mut)">Sin coincidencias</div>';
+    box.classList.add('open');
+    box.querySelectorAll('.aci[data-i]').forEach(d=>d.onmousedown=ev=>{ev.preventDefault();pick(cur[+d.dataset.i])});
+  };
+  inp.addEventListener('input',open); inp.addEventListener('focus',open); inp.addEventListener('blur',()=>setTimeout(close,120));
+  inp.addEventListener('keydown',ev=>{
+    if(!box.classList.contains('open')||!cur.length)return;
+    if(ev.key==='ArrowDown'){sel=(sel+1)%cur.length;paint();ev.preventDefault()}
+    else if(ev.key==='ArrowUp'){sel=(sel-1+cur.length)%cur.length;paint();ev.preventDefault()}
+    else if(ev.key==='Enter'&&sel>=0){pick(cur[sel]);ev.preventDefault()}
+    else if(ev.key==='Escape')close();
+  });
+}
+let VIEW='vac', ms={y:'',t:'',a:'',pl:'',es:'',q:''};
 const TL={LLA:'Llamados de atención',AMO:'Amonestaciones escritas',SUS:'Suspensiones'};
 const TS={LLA:'Llamado de atención',AMO:'Amonestación escrita',SUS:'Suspensión'};
 const TC={LLA:'#e0a526',AMO:'#e67e22',SUS:'#c0392b'};
@@ -200,11 +237,12 @@ function show(){
   if(!L) return; if(VIEW==='vac'){$('foot').textContent=FOOTV;view()}else mview();
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{VIEW=b.dataset.v;show()}));
-function mbase(){return (L.md||[]).filter(m=>(!ms.pl||m.pl===ms.pl)&&(!ms.a||m.a===ms.a))}
+function mbase(){return (L.md||[]).filter(m=>(!ms.pl||m.pl===ms.pl)&&(!ms.a||m.a===ms.a)&&(!ms.es||nrm(m.e)===ms.es))}
 function mview(){
   const MD=L.md||[], B=mbase();
   const years=[...new Set(MD.map(m=>m.y))].sort((a,b)=>b-a);
   const areas=[...new Set(MD.map(m=>m.a).filter(Boolean))].sort();
+  const ests=[...new Set(MD.map(m=>m.e).filter(Boolean).map(x=>x.toUpperCase()))].sort((a,b)=>a==='VIGENTE'?-1:b==='VIGENTE'?1:a.localeCompare(b));
   const pls=[...new Set(MD.map(m=>m.pl).filter(x=>x&&x!=='#N/A'))].sort();
   const M=B.filter(m=>!ms.y||m.y==ms.y);
   const cnt={LLA:0,AMO:0,SUS:0}; M.forEach(m=>cnt[m.t]++);
@@ -219,6 +257,7 @@ function mview(){
   <div class="filters">
     <label>Año<select id="my"><option value="">Todos</option>${years.map(y=>`<option${ms.y==y?' selected':''}>${y}</option>`).join('')}</select></label>
     <label>Tipo de planilla<select id="mpl"><option value="">Todos</option>${pls.map(x=>`<option value="${esc(x)}"${ms.pl===x?' selected':''}>${esc(cap(x))}</option>`).join('')}</select></label>
+    <label>Estado<select id="mes"><option value="">Todos</option>${ests.map(x=>`<option value="${esc(nrm(x))}"${ms.es===nrm(x)?' selected':''}>${esc(cap(x))} (${MD.filter(m=>nrm(m.e)===nrm(x)).length})</option>`).join('')}</select></label>
     <label>Área<select id="ma"><option value="">Todas</option>${areas.map(x=>`<option value="${esc(x)}"${ms.a===x?' selected':''}>${esc(cap(x))}</option>`).join('')}</select></label>
   </div>
   <div class="mk">
@@ -242,7 +281,7 @@ function mview(){
     <div class="tools">
       <button class="chip${ms.t===''?' on':''}" data-mt="">Todas (${M.length})</button>
       ${['LLA','AMO','SUS'].map(x=>`<button class="chip${ms.t===x?' on':''}" data-mt="${x}">${TL[x]} (${cnt[x]})</button>`).join('')}
-      <input id="mq" placeholder="Buscar por colaborador, motivo o área" value="${esc(ms.q)}">
+      <div class="ac"><input id="mq" placeholder="Buscar por colaborador, motivo o área" value="${esc(ms.q)}"></div>
     </div>
     <div class="tw scroll"><table class="resp"><thead><tr><th>Fecha</th><th>Colaborador</th><th>Tipo</th><th>Motivo</th><th>Estado</th></tr></thead><tbody id="mtb"></tbody></table></div>
     <div class="cnt" id="mcnt"></div>
@@ -254,8 +293,11 @@ function mview(){
   document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ms.t=b.dataset.mt;mview()});
   document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ms.y=ms.y==b.dataset.y?'':b.dataset.y;mview()});
   document.querySelectorAll('tr[data-a]').forEach(b=>b.onclick=()=>{ms.a=ms.a===b.dataset.a?'':b.dataset.a;mview()});
-  $('my').onchange=e=>{ms.y=e.target.value;mview()};$('mpl').onchange=e=>{ms.pl=e.target.value;mview()};$('ma').onchange=e=>{ms.a=e.target.value;mview()};
+  $('my').onchange=e=>{ms.y=e.target.value;mview()};$('mpl').onchange=e=>{ms.pl=e.target.value;mview()};$('ma').onchange=e=>{ms.a=e.target.value;mview()};$('mes').onchange=e=>{ms.es=e.target.value;mview()};
   $('mq').oninput=e=>{ms.q=e.target.value;mrows()};
+  autoc($('mq'),()=>{const B=mbase(),c={};B.forEach(m=>{const k=cap(m.n);c[k]=(c[k]||0)+1});
+    return [...B.map(m=>{const k=cap(m.n);return {v:k,s:cap(m.a)+' · '+c[k]+(c[k]>1?' medidas':' medida'),tag:'Colaborador'}}),
+      ...B.map(m=>({v:cap(m.m),tag:'Motivo'})),...B.map(m=>({v:cap(m.a),tag:'Área'}))].filter(x=>x.v)},v=>{ms.q=v;mrows()});
   mrows();
 }
 function mrows(){
@@ -277,7 +319,7 @@ $('f').addEventListener('submit',async ev=>{
   $('msg').textContent='Verificando…';
   try{L=await lookup(dni)}catch(e){L=null}
   if(!L){$('msg').textContent='Este DNI no está registrado como líder. Si eres líder, comunícate con Gestión de Personas.';return}
-  $('msg').textContent='';st={rg:'',dl:'',tp:'',q:'',sort:'rg',dir:1};ms={y:'',t:'',a:'',pl:'',q:''};show();
+  $('msg').textContent='';st={rg:'',dl:'',tp:'',q:'',sort:'rg',dir:1};ms={y:'',t:'',a:'',pl:'',es:'',q:''};show();
 });
 $('q').addEventListener('input',()=>{$('q').value=$('q').value.replace(/[^0-9A-Za-z]/g,'')});
 }
